@@ -198,7 +198,7 @@ const Lake=(()=>{
    $('act').textContent='第 '+'壹贰叁肆伍陆'[k]+' 景 · 水泊梁山';$('place').textContent=label;$('verse').textContent=line;
    buttons.forEach((b,i)=>b.classList.toggle('active',i===k));
    pins.replaceChildren();
-   people.forEach((n,i)=>{const j=byName.get(n);let b=el('button','pin');b.innerHTML=thumb(j)+n;b.onclick=e=>openPerson(j,e);b.style.left=[24,52,78][i]+'%';b.style.top=[60,47,57][i]+'%';pins.append(b)});
+   people.forEach((n,i)=>{const j=byName.get(n);let b=el('button','pin');b.innerHTML=thumb(j)+n;if(j>=108)Portraits.load(b.querySelector('img'),j);b.onclick=e=>openPerson(j,e);b.style.left=[24,52,78][i]+'%';b.style.top=[60,47,57][i]+'%';pins.append(b)});
  }
  const clock=t=>'0'+Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
  function show(){

@@ -26,13 +26,15 @@
 | [星宿来源](research/星宿来源.md) · [配角来源](research/配角来源.md) | 底本、代表回目与命名规则 |
 | [原画与配乐](research/原画与配乐.md) | 美术提示词、好汉造型与配乐说明 |
 | [lake.js](js/lake.js) | 山水、建筑、风帆、倒影、运镜与手势 |
-| [woodcut.js](js/woodcut.js) · [group.js](js/group.js) | 配角刻像、全员合影排布和命中检测 |
+| [portraits.js](js/portraits.js) · [group.js](js/group.js) | 肖像分卷加载、合影排布和点击定位 |
 
-修改 JSON 后运行 `node tools/catalog.cjs`，它会校验人名和关系并重建浏览器使用的 `data/cast.js`。替换好汉原画或天幕后运行 `node tools/offline.cjs`，为直接打开网页的浏览器重建本地贴图包。更新名录后在「全员合影」中保存合影，替换 `art/scroll.jpg`。欢迎在 [Issues](https://github.com/mangooding/SHUIHU/issues) 附上版本和回目补正人物。
+修改 JSON 后运行 `node tools/catalog.cjs`，它会校验人名、小传重复情况和关系并重建浏览器使用的 `data/cast.js`。替换好汉原画或天幕后运行 `node tools/offline.cjs`，为直接打开网页的浏览器重建本地贴图包。运行 `node tools/portraits.cjs` 核对图册与名录是否一一对应，并检查是否有完全相同的肖像文件。名录或肖像变动后，在装有 Playwright 和 Chrome 的环境运行 `node tools/scroll.cjs` 重建 `art/scroll.jpg`，以保持合影和定位坐标一致。
+
+欢迎在 [Issues](https://github.com/mangooding/SHUIHU/issues) 附上版本和回目补正人物。
 
 ## 制作与许可
 
-序幕、山水和好汉图版由 ImageGen 生成。配角用可复现的 SVG 绘制，配乐使用 Sound 生成。形象、地貌和建筑均属艺术演绎。
+序幕、山水和 706 位人物的肖像由 ImageGen 生成。配乐使用 Sound 生成。形象、地貌和建筑均属艺术演绎。
 
 项目采用 [MIT 许可](LICENSE)。Three.js r160 保留[原 MIT 许可](vendor/THREE-LICENSE.txt)，马善政楷书保留 [SIL Open Font License](type/OFL.txt)。
 

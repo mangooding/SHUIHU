@@ -4,5 +4,6 @@
 *.jpg binary
 *.mp3 binary
 art/offline.js -diff
+art/folk/*.js -diff
 data/cast.js -diff
 vendor/three.js -diff

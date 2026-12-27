@@ -1,9 +1,9 @@
 // A continuous ensemble painting. Draw the ranks back to front, hit-test in reverse.
 const Roll=(()=>{
- const c=$('group'),ctx=c.getContext('2d'),W=4400,cols=40,rows=Math.ceil(cast.length/cols),H=380+rows*137,sky=new Image();
- sky.src=window.offlineArt?.[0]||'art/sky.webp';sky.onload=paint;
+ const c=$('group'),ctx=c.getContext('2d'),W=4400,cols=40,rows=Math.ceil(cast.length/cols),H=380+rows*137,poster=new Image();
+ const source='art/scroll.jpg?v=3';
  let z=0,ox=0,oy=0,base=1,w,h,focus=-1,moved=0,ready,frame=0;
- const spots=[],photos=[],pointers=new Map();
+ const spots=[],pointers=new Map();
  // Place the principal cast centrally on the front ranks, facing inwards.
  let next=0;
  for(let r=0;r<rows;r++){
@@ -13,30 +13,42 @@ const Roll=(()=>{
      spots.push({i:next++,x:W/2+(j-(n-1)/2)*108+(r%2?18:-18),y,size});
    }
  }
- function paint(){if(z&&!frame&&document.body.dataset.page==='scroll')frame=requestAnimationFrame(()=>{frame=0;ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(ox,oy);ctx.scale(z,z);draw(ctx,false);ctx.restore()})}
- function draw(g,full){
-   g.imageSmoothingEnabled=true;g.imageSmoothingQuality=full||z<.6?'high':'medium';
+ function paint(){if(z&&!frame&&document.body.dataset.page==='scroll')frame=requestAnimationFrame(()=>{frame=0;ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(ox,oy);ctx.scale(z,z);draw(ctx);ctx.restore()})}
+ function draw(g){
+   if(!poster.naturalWidth)return;
+   g.imageSmoothingQuality=z<.6?'high':'medium';g.drawImage(poster,0,0,W,H);
+   if(focus>=0){
+     const {x,y}=spots[focus];g.lineWidth=3/z;g.strokeStyle='#ffce59';g.strokeRect(x-53,y-133,106,136)
+   }
+ }
+ // Build the poster from the same positions used for hit testing (tools/scroll.cjs).
+ async function print(){
+   const sky=new Image();sky.src=window.offlineArt?.[0]||'art/sky.webp';
+   await Promise.all([sky.decode(),document.fonts.ready]);
+   const paper=el('canvas');paper.width=W;paper.height=H;
+   const g=paper.getContext('2d');g.imageSmoothingQuality='high';
    g.fillStyle='#c39458';g.fillRect(0,0,W,H);
    if(sky.naturalWidth)g.drawImage(sky,0,0,W,H);
    g.textAlign='center';g.fillStyle='#271a17';g.font='132px Brush,serif';g.fillText('水 浒 群 英 图',W/2,163);
    g.font='36px serif';g.fillText('梁山一百单八将　·　江湖诸人　　共 '+cast.length+' 位',W/2,230);
-   for(let k=spots.length-1;k>=0;k--){
-     const {x,y,i,size:s}=spots[k],img=photos[i];
-     if(!full&&(x*z+ox<-s*z||x*z+ox>w+s*z||y*z+oy<0||(y-s*1.5)*z+oy>h))continue;
-     if(!img?.naturalWidth)continue;
-     g.save();g.translate(x,y);if(x>W/2)g.scale(-1,1);
-     g.drawImage(img,-s/2,-s*1.3,s,s*1.3);g.restore();
+   for(let end=spots.length;end>0;end-=24){
+     const batch=spots.slice(Math.max(0,end-24),end).reverse();
+     const photos=await Promise.all(batch.map(async({i})=>{
+       const img=new Image();img.src=await Portraits.src(i);await img.decode();return img
+     }));
+     batch.forEach(({x,y,size:s},k)=>{
+       const img=photos[k],scale=Math.min(s/img.naturalWidth,s*1.3/img.naturalHeight);
+       const width=img.naturalWidth*scale,height=img.naturalHeight*scale;
+       g.save();g.translate(x,y);if(x>W/2)g.scale(-1,1);
+       g.drawImage(img,-width/2,-height,width,height);g.restore()
+     })
    }
    g.fillStyle='#181e20';g.fillRect(0,H-76,W,76);
-   if(full||z>.27){
-    for(const {i,x,y} of spots){
-     const name=cast[i].name;
-     if(!full&&((x+70)*z+ox<0||(x-70)*z+ox>w||y*z+oy<-20||y*z+oy>h+20))continue;
-     g.fillStyle=i===focus&&!full?'#bc3217':'#16191ae6';g.fillRect(x-50,y-25,100,27);
-     g.font='24px Brush,serif';g.fillStyle='#ffe4a6';g.fillText(name,x,y-4,94);
-    }
+   for(const {i,x,y} of spots){
+     g.fillStyle='#16191ae6';g.fillRect(x-50,y-25,100,27);
+     g.font='24px Brush,serif';g.fillStyle='#ffe4a6';g.fillText(cast[i].name,x,y-4,94)
    }
-   if(!full&&focus>=0){const {x,y}=spots[focus];g.lineWidth=3/z;g.strokeStyle='#ffce59';g.strokeRect(x-53,y-133,106,136)}
+   return paper.toDataURL('image/jpeg',.96)
  }
  function fit(){z=base;focus=-1;ox=(w-W*z)/2;oy=(h-H*z)/2;paint()}
  function bounds(){
@@ -46,12 +58,11 @@ const Roll=(()=>{
  function zoom(x,y,k){const nz=Math.max(base,Math.min(3,z*k));ox=x+(ox-x)*nz/z;oy=y+(oy-y)*nz/z;z=nz;bounds()}
  function locate(i){focus=i;z=Math.max(.98,base*2.5);ox=w/2-spots[i].x*z;oy=h/2-(spots[i].y-65)*z;bounds();$('found').replaceChildren();$('locate').value=cast[i].name;$('locate').blur()}
  async function load(){
-   for(let i=0;i<cast.length;i+=20){
-     await Promise.all(cast.slice(i,i+20).map(async(_,j)=>{
-       const img=new Image(240,312);photos[i+j]=img;img.src=art(i+j);await img.decode()
-     }));paint();
-     await new Promise(resolve=>setTimeout(resolve,4));
+   poster.src=source;
+   try{await poster.decode()}catch{
+     poster.src=await print();await poster.decode()
    }
+   paint();
    $('groupCount').textContent='108 将 · '+(cast.length-108)+' 位配角';
  }
  function show(){
@@ -96,10 +107,15 @@ const Roll=(()=>{
  document.addEventListener('pointerdown',e=>{if(!e.target.closest('.locate'))found.replaceChildren()});
  $('saveall').onclick=async()=>{
    const b=$('saveall');b.disabled=true;b.textContent='制图中';
-   try{await Promise.all([ready,sky.decode(),document.fonts.ready]);const paper=el('canvas');paper.width=W;paper.height=H;draw(paper.getContext('2d'),true);
-   paper.toBlob(blob=>blob?saveBlob(blob,'水浒群英图.jpg'):say('请在桌面版保存'),'image/jpeg',.96)}
-   catch{say('本地浏览器限制导出，请从在线版保存')}finally{b.disabled=false;b.textContent='保存合影'}
+   try{
+     await ready;
+     const a=el('a');
+     // A link to a file: JPEG opens the photo in some browsers instead of downloading it.
+     a.href=location.protocol==='file:'?await print():poster.src;
+     a.download='水浒群英图.jpg';a.click()
+   }catch{say('合影暂时无法保存，请稍后重试')}
+   finally{b.disabled=false;b.textContent='保存合影'}
  };
  addEventListener('resize',()=>{if(page==='scroll')show()});
- return {show,locate};
+ return {show,locate,print};
 })();

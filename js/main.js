@@ -2,8 +2,7 @@
 const $=id=>document.getElementById(id),cast=window.CAST,byName=new Map(cast.map((p,i)=>[p.name,i]));
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e};
 const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const art=i=>i<108?(window.offlineArt?.[i+1]||'art/stars/'+(i+1)+'.webp'):'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(window.woodcut(cast[i],i));
-const thumb=i=>'<span class="thumb"><img alt="" src="'+art(i)+'"></span>';
+const thumb=i=>'<span class="thumb"><img alt="" '+(i<108?'src="'+Portraits.hero(i)+'"':'data-folk="'+i+'"')+'></span>';
 const links=cast.map(p=>new Map(p.links.map(([n,t])=>[byName.get(n),t])));
 cast.forEach((p,i)=>{p.links.forEach(([n,t])=>{const j=byName.get(n);if(j!=null&&!links[j].has(i))links[j].set(i,'← '+t)})});
 const related=links.map((m,i)=>Array.from(m).filter(([j])=>j!=null&&i!==j));
@@ -58,7 +57,7 @@ function renderCard(){
  $('name').textContent=p.name;$('name').style.fontSize=p.name.length>3?'clamp(21px,3.6vw,45px)':'';
  $('alias').textContent=(p.alias||p.group).split(' ').slice(0,2).join(' · ');
  $('rank').textContent=p.star?'第 '+index+' 席 · '+p.star:p.group;
- $('face').src=art(current);$('face').alt=p.name;
+ Portraits.load($('face'),current);$('face').alt=p.name;
  $('role').textContent=p.role;$('story').textContent=p.bio;
  $('source').innerHTML=(p.chapter?'<a target="_blank" rel="noopener" href="https://zh.wikisource.org/zh-hans/水滸傳_(120回本)/第'+String(p.chapter).padStart(3,'0')+'回">原著 · 第'+p.chapter+'回 ↗</a>':'百二十回本')+(p.alias?'　'+escapeText(p.alias.split(' ').slice(2).join(' · ')):'');
  graph();if(!dialog.open)dialog.showModal();
@@ -78,6 +77,7 @@ function graph(){
   html+='<button data-i="'+i+'" style="left:'+x+'%;top:'+y+'%;animation-delay:'+k*38+'ms">'+thumb(i)+'<span><b>'+escapeText(cast[i].name)+'</b><small>'+escapeText(r)+'</small></span></button>';
  });
  g.innerHTML='<svg aria-hidden="true">'+lines+'</svg>'+html+'<span class="center">'+escapeText(cast[current].name)+'</span>';
+ g.querySelectorAll('img[data-folk]').forEach(img=>Portraits.load(img,+img.dataset.folk));
  g.querySelectorAll('button').forEach(b=>b.onclick=e=>openPerson(+b.dataset.i,e));
  $('degree').title='← 表示从相邻人物指向本人的关联';
 }
@@ -87,14 +87,16 @@ dialog.oncancel=e=>{e.preventDefault();closeCard()};dialog.onclick=e=>{if(e.targ
 $('inScroll').onclick=()=>{const i=current;history.replaceState(null,'','#scroll');route();Roll.locate(i)};
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);say('人物链接已复制')}catch{prompt('人物链接',location.href)}};
 $('download').onclick=async()=>{
- const p=cast[current],a=$('face');await a.decode();
  try{
+ const i=current,p=cast[i],a=new Image();a.src=await Portraits.src(i);await a.decode();
  const c=el('canvas');c.width=900;c.height=1200;const ctx=c.getContext('2d');ctx.fillStyle='#f4d79d';ctx.fillRect(0,0,900,1200);
- ctx.fillStyle='#a3331e';ctx.beginPath();ctx.arc(450,480,340,0,Math.PI*2);ctx.fill();ctx.drawImage(a,70,40,760,960);
+ ctx.fillStyle='#a3331e';ctx.beginPath();ctx.arc(450,480,340,0,Math.PI*2);ctx.fill();
+ const scale=Math.min(760/a.naturalWidth,960/a.naturalHeight),width=a.naturalWidth*scale,height=a.naturalHeight*scale;
+ ctx.drawImage(a,(900-width)/2,960-height,width,height);
  ctx.fillStyle='#1c2120';ctx.fillRect(0,950,900,250);ctx.textAlign='center';ctx.fillStyle='#ffe8b5';ctx.font='102px Brush,serif';ctx.fillText(p.name,450,1070);
  ctx.font='34px serif';ctx.fillText([p.star||p.group,p.alias?.split(' ')[0],p.role].filter(Boolean).join('　·　'),450,1140,834);
  ctx.strokeStyle='#cba45d';ctx.lineWidth=3;ctx.strokeRect(20,20,860,1160);c.toBlob(b=>saveBlob(b,p.name+'-水浒.png'))
- }catch{say('可在线上版保存画像')}
+ }catch{say('画像暂时无法保存，请稍后重试')}
 };
 let swipe;dialog.querySelector('.portrait').ontouchstart=e=>swipe=e.touches[0].clientX;
 dialog.querySelector('.portrait').ontouchend=e=>{const d=e.changedTouches[0].clientX-swipe;if(Math.abs(d)>58)change(d>0?-1:1)};
@@ -107,10 +109,11 @@ for(const [i,x,y] of [[13,31,56],[0,42,45],[5,64,31],[12,85,32],[21,81,59]]){
 const groups=['全部','梁山好汉','其他人物',...new Set(cast.map(p=>p.group))];
 groups.forEach((v,i)=>{const b=el('button',i?'':'chosen',v);b.onclick=()=>{group=v;$('filters').querySelector('.chosen').classList.remove('chosen');b.className='chosen';renderBook()};$('filters').append(b)});
 function renderBook(){
+ Portraits.clear();
  const q=$('query').value.trim();visible=[];const out=document.createDocumentFragment();
  cast.forEach((p,i)=>{
  if(!(group==='全部'||p.group===group||group==='梁山好汉'&&i<108||group==='其他人物'&&i>=108)||!match(p,q))return;
- visible.push(i);const b=el('button','entry'),img=el('img');img.alt='';img.loading='lazy';img.src=art(i);
+ visible.push(i);const b=el('button','entry'),img=el('img');img.alt='';img.loading='lazy';Portraits.lazy(img,i);
  const s=el('span','',p.name);s.append(el('small','',p.alias?.split(' ')[0]||p.role));b.append(img,s);
  b.onclick=e=>openPerson(i,e);out.append(b);
  });
