@@ -1,0 +1,39 @@
+# 水浒世界 · 梁山聚义
+
+[入寨巡游](https://mangooding.github.io/SHUIHU/#lake)　·　[全员合影](https://mangooding.github.io/SHUIHU/#scroll)　·　[人物志](https://mangooding.github.io/SHUIHU/#book)　·　[下载高清群英图](art/scroll.jpg)
+
+[![暮色里，武松、宋江、林冲、鲁智深、李逵同立船头](art/banner.webp)](https://mangooding.github.io/SHUIHU/)
+
+沿着芦花荡里的一条水路，过水军寨、金沙滩，登上忠义堂。也可以留在船头，点一点林冲，看看风雪山神庙前后，他遇见过哪些人。
+
+《水浒世界》按百二十回本编目，收录 **706 人**，包括 36 天罡、72 地煞与 598 名山寨故旧、家眷、官吏、市井人物及各路人马。两份人物表共记 **1,634 条有方向的关联**，同一对人物可以从双方各记一笔。原著只写到一同列阵的人，卡里会保留“同阵”等说明。
+
+## 怎样看
+
+- 在[序幕](https://mangooding.github.io/SHUIHU/)点船上的五人或下方头像。点「入寨巡游」会同时开启 72 秒器乐配乐，右上角声波可开关声音。
+- 水寨采用实时三维模型。六景各 12 秒，拖动环视，滚轮或双指缩放，点「复位」恢复默认视角。按空格或点播放键可继续巡游。浏览器未提供 WebGL 时，保留平面导览和人物入口。
+- 合影可以平移、放大和保存。按姓名、绰号或星号搜索，点选检索结果定位到画中人，再点画像开卡。
+- [人物志](https://mangooding.github.io/SHUIHU/#book)能查姓名、职司和事迹。人物卡中点关系图上的任意一人继续查阅，箭头「←」标出从对方条目补入的关系。左右方向键或在画像上横滑可换人，Esc 关卡。复制链接可直接分享某一位，例如[鲁智深](https://mangooding.github.io/SHUIHU/#book/鲁智深)。
+- 合影把不同回目和阵营的人物画在一起，属于跨时空合绘。无法辨明个体的众军、百姓，以及只用于典故和赞诗的古人未逐一收录。不同版本在姓名和出场上有异文，名录仍有补遗空间。
+
+## 本地运行与校订
+
+下载或克隆后直接打开 [index.html](index.html)，也可在项目根目录运行 `python -m http.server 8000`，访问 `http://localhost:8000`。常规浏览无需安装依赖。站内画面、字体和配乐均取自本仓库，点回目链接会转到维基文库。
+
+| 文件 | 内容 |
+| --- | --- |
+| [stars.json](data/stars.json) · [support.json](data/support.json) | 按座次排列的好汉及配角，含异名、身份、小传、回目和关系 |
+| [星宿来源](research/星宿来源.md) · [配角来源](research/配角来源.md) | 底本、代表回目与命名规则 |
+| [原画与配乐](research/原画与配乐.md) | 美术提示词、好汉造型与配乐说明 |
+| [lake.js](js/lake.js) | 山水、建筑、风帆、倒影、运镜与手势 |
+| [woodcut.js](js/woodcut.js) · [group.js](js/group.js) | 配角刻像、全员合影排布和命中检测 |
+
+修改 JSON 后运行 `node tools/catalog.cjs`，它会校验人名和关系并重建浏览器使用的 `data/cast.js`。替换好汉原画或天幕后运行 `node tools/offline.cjs`，为直接打开网页的浏览器重建本地贴图包。更新名录后在「全员合影」中保存合影，替换 `art/scroll.jpg`。欢迎在 [Issues](https://github.com/mangooding/SHUIHU/issues) 附上版本和回目补正人物。
+
+## 制作与许可
+
+序幕、山水和好汉图版由 ImageGen 生成。配角用可复现的 SVG 绘制，配乐使用 Sound 生成。形象、地貌和建筑均属艺术演绎。
+
+项目采用 [MIT 许可](LICENSE)。Three.js r160 保留[原 MIT 许可](vendor/THREE-LICENSE.txt)，马善政楷书保留 [SIL Open Font License](type/OFL.txt)。
+
+同系列作品　[地府](https://github.com/mangooding/DIFU)　[人间](https://github.com/mangooding/RENJIAN)　[天宫](https://github.com/mangooding/TIANGONG)
