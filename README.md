@@ -1,6 +1,6 @@
 # 水浒世界 · 梁山聚义
 
-[入寨巡游](https://mangooding.github.io/SHUIHU/#lake)　·　[全员合影](https://mangooding.github.io/SHUIHU/#scroll)　·　[人物志](https://mangooding.github.io/SHUIHU/#book)　·　[下载高清群英图](art/scroll.jpg)
+[入寨巡游](https://mangooding.github.io/SHUIHU/#lake)　·　[全员合影](https://mangooding.github.io/SHUIHU/#scroll)　·　[人物志](https://mangooding.github.io/SHUIHU/#book)　·　[江湖关系谱](https://mangooding.github.io/SHUIHU/#book/林冲/武松)　·　[下载高清群英图](art/scroll.jpg)
 
 [![暮色里，武松、宋江、林冲、鲁智深、李逵同立船头](art/banner.webp)](https://mangooding.github.io/SHUIHU/)
 
@@ -12,8 +12,10 @@
 
 - 在[序幕](https://mangooding.github.io/SHUIHU/)点船上的五人或下方头像。点「入寨巡游」会同时开启 72 秒器乐配乐，右上角声波可开关声音。
 - 水寨采用实时三维模型。六景各 12 秒，拖动环视，滚轮或双指缩放，点「复位」恢复默认视角。按空格或点播放键可继续巡游。浏览器未提供 WebGL 时，保留平面导览和人物入口。
-- 合影可以平移、放大和保存。按姓名、绰号或星号搜索，点选检索结果定位到画中人，再点画像开卡。
-- [人物志](https://mangooding.github.io/SHUIHU/#book)能查姓名、职司和事迹。人物卡中点关系图上的任意一人继续查阅，箭头「←」标出从对方条目补入的关系。左右方向键或在画像上横滑可换人，Esc 关卡。复制链接可直接分享某一位，例如[鲁智深](https://mangooding.github.io/SHUIHU/#book/鲁智深)。
+- 合影可以平移、放大和保存。放大后停留片刻，画面会载入附近人物的原图，重新排印姓名。按姓名、绰号、星号或座次搜索，点选结果定位到画中人，再点画像开卡。键盘可用上下键选人，按回车定位，再按回车开卡。
+- [人物志](https://mangooding.github.io/SHUIHU/#book)能查姓名、职司和事迹，也能输入「豹子头」「林教头」或「第六席」定位林冲。人物卡中点关系图上的任意一人继续查阅，箭头「←」标出从对方条目补入的关系。左右方向键或在画像上横滑可换人，Esc 关卡。复制链接可直接分享某一位，例如[鲁智深](https://mangooding.github.io/SHUIHU/#book/鲁智深)。
+- 点人物卡上的「查关系」选另一人，或从人物志打开[林冲和武松的关系谱](https://mangooding.github.io/SHUIHU/#book/林冲/武松)。两人都和鲁智深有交集，点路径旁的箭头，还能看到经由柴进的一条线。点画像可查阅沿途人物，返回时保留原路径。复制链接可分享指定的路径。
+- 关系谱只沿已收录的条目查找，允许从任一端出发，列出经过人数最少的路径。每段连线标明原有关系。间接关联不代表两人相识，查不到路径也只说明当前记录有限。
 - 合影把不同回目和阵营的人物画在一起，属于跨时空合绘。无法辨明个体的众军、百姓，以及只用于典故和赞诗的古人未逐一收录。不同版本在姓名和出场上有异文，名录仍有补遗空间。
 
 ## 本地运行与校订
@@ -26,6 +28,7 @@
 | [星宿来源](research/星宿来源.md) · [配角来源](research/配角来源.md) | 底本、代表回目与命名规则 |
 | [原画与配乐](research/原画与配乐.md) | 美术提示词、好汉造型与配乐说明 |
 | [lake.js](js/lake.js) | 山水、建筑、风帆、倒影、运镜与手势 |
+| [connections.js](js/connections.js) | 两人关系查询、等长路径与人物跳转 |
 | [portraits.js](js/portraits.js) · [group.js](js/group.js) | 肖像分卷加载、合影排布和点击定位 |
 
 修改 JSON 后运行 `node tools/catalog.cjs`，它会校验人名、小传重复情况和关系并重建浏览器使用的 `data/cast.js`。替换好汉原画或天幕后运行 `node tools/offline.cjs`，为直接打开网页的浏览器重建本地贴图包。运行 `node tools/portraits.cjs` 核对图册与名录是否一一对应，并检查是否有完全相同的肖像文件。名录或肖像变动后，在装有 Playwright 和 Chrome 的环境运行 `node tools/scroll.cjs` 重建 `art/scroll.jpg`，以保持合影和定位坐标一致。
