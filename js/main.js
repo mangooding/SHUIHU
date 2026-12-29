@@ -49,18 +49,19 @@ $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():docum
 if(!document.fullscreenEnabled)$('full').hidden=true;
 let page='home',current=-1,stack=[],view=null,pos=[0,0],sheet=0,group='全部',visible=cast.map((_,i)=>i);
 const keyOf=i=>encodeURIComponent(cast[i].name);
+function pagePath(){return page==='map'?Atlas.path():page}
 function openPerson(i,ev){
  if(!cast[i]||current===i&&!view?.pair)return;
  pos=ev?.clientX?[ev.clientX-innerWidth/2,ev.clientY-innerHeight/2]:[0,0];
- location.hash=page+'/'+keyOf(i)
+ location.hash=pagePath()+'/'+keyOf(i)
 }
 function openPair(i,j,k=0){
- const hash='#'+page+'/'+keyOf(i)+'/'+(j==null?'~':keyOf(j))+(k?'/'+(k+1):'');
+ const hash='#'+pagePath()+'/'+keyOf(i)+'/'+(j==null?'~':keyOf(j))+(k?'/'+(k+1):'');
  if(view?.pair){history.replaceState(null,'',hash);route()}
  else location.hash=hash
 }
 function closeCard(){
- if(current>=0){history.replaceState(null,'','#'+page);route()}
+ if(current>=0){history.replaceState(null,'','#'+pagePath());route()}
 }
 function returnToPrevious(){
  const prev=stack.at(-1);
@@ -72,7 +73,8 @@ function change(n){
  openPerson(a[(a.indexOf(current)+n+a.length)%a.length])
 }
 function route(){
- const [url,name,other,option]=location.hash.slice(1).split('/'),next=['lake','scroll','book'].includes(url)?url:'home';
+ const [url,...params]=location.hash.slice(1).split('/'),next=['lake','map','scroll','book'].includes(url)?url:'home';
+ const [era,spot]=params,[name,other,option]=next==='map'?params.slice(2):params;
  const person=raw=>{try{return byName.get(decodeURIComponent(raw))}catch{return undefined}};
  const target=person(name),end=person(other),pair=other==='~'||end!==undefined;
  const changed=next!==page;
@@ -81,11 +83,12 @@ function route(){
  page=next;document.body.dataset.page=page;
  document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==page);
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+page));
+ if(page==='map')Atlas.show(era,spot);
  if(page==='book'&&!$('list').childElementCount)renderBook();
  if(page==='scroll')Roll.show();
  if(page==='lake'&&changed)Lake.enter();
  if(target===undefined){
-   current=-1;stack=[];view=null;dialog.close();document.title='水浒世界 · 梁山聚义';
+   current=-1;stack=[];view=null;dialog.close();document.title=page==='map'?$('eraTitle').textContent+' · 梁山舆图':'水浒世界 · 梁山聚义';
    if(page==='lake')Lake.resume();
    return
  }
@@ -143,7 +146,7 @@ $('pathClose').onclick=closeCard;
 $('close').onclick=closeCard;$('prev').onclick=()=>change(-1);$('next').onclick=()=>change(1);
 dialog.oncancel=e=>{e.preventDefault();closeCard()};dialog.onclick=e=>{if(e.target===dialog)closeCard()};
 $('inScroll').onclick=()=>{const i=current;history.replaceState(null,'','#scroll');route();Roll.locate(i)};
-$('share').onclick=$('pathShare').onclick=async()=>{
+$('share').onclick=$('pathShare').onclick=$('shareMap').onclick=async()=>{
  const url=location.protocol==='file:'?'https://mangooding.github.io/SHUIHU/'+location.hash:location.href;
  try{await navigator.clipboard.writeText(url);say('链接已复制')}catch{prompt('复制链接',url)}
 };

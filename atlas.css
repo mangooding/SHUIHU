@@ -1,0 +1,101 @@
+/* The painted plate and the reading panel share one chapter rail. */
+@media(min-width:761px) and (max-width:1130px){
+ header{padding-inline:2.8vw}nav{gap:2.2vw}nav a{font-size:15px;letter-spacing:.06em}.brand{gap:6px;font-size:24px}.tools{gap:1vw}
+}
+@media(max-width:760px){nav{gap:0}nav a{font-size:clamp(13px,3.8vw,16px)}}
+@media(max-height:560px) and (max-width:760px){
+ header{align-items:center;padding:0 2vw}nav{bottom:auto;height:100%;width:auto;gap:2.1vw;left:44%}nav a{font-size:14px}.tools{gap:1vw}
+}
+@media(max-height:560px) and (max-width:545px){
+ header .brand,header .tools{display:none}nav{width:94%;gap:0;left:50%}
+}
+#map{--gold:#eac282;--rail:clamp(80px,11dvh,108px);padding-top:var(--nav);display:grid;grid-template-columns:minmax(0,1fr) clamp(334px,26vw,455px);grid-template-rows:minmax(0,1fr) var(--rail);background:#132324}
+#atlasView{position:relative;overflow:clip;touch-action:none;isolation:isolate;user-select:none;container-type:inline-size;outline-offset:-4px}
+#atlasPlane{position:absolute;top:0;left:0;background:#326f70 url(art/liangshan.webp) center/100% 100% no-repeat;cursor:grab}
+#atlasPlane:active{cursor:grabbing}
+#atlasArt,#atlasPlaces{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#atlasArt{stroke:none;filter:drop-shadow(1px 3px 2px #2e18094d);pointer-events:none}
+.mapCurrent{animation:outbound 2.8s linear infinite}
+@keyframes outbound{to{stroke-dashoffset:-96}}
+#atlasView:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 20px #29190866,inset 0 0 0 1px #f7d38a80;pointer-events:none}
+.north{position:absolute;top:2%;left:2%;pointer-events:none;text-align:center;font:22px/1.1 var(--call);color:#ffe0a3;text-shadow:1px 2px 2px #191912,-1px -1px 2px #191912;filter:drop-shadow(0 1px 3px #151818)}
+.north svg{width:clamp(28px,4.5cqw,56px);stroke-width:1}
+.mapPin{
+ --ink:#242622;position:absolute;transform:translate(-50%,0);white-space:nowrap;
+ padding:.16em .48em .21em;font:clamp(16px,1.94cqw,28px)/1.1 var(--call);letter-spacing:.05em;
+ color:#ffe7b9;background:var(--ink);border:1px solid #f8d08b;border-radius:2px;
+ box-shadow:0 0 0 2px #2c2318c9,0 4px 8px #18120982;transition:color .18s,background .18s
+}
+.mapPin.onWater{--ink:#0c4949}.mapPin.tavern{--ink:#6c421e}
+.mapPin:before{content:'';position:absolute;inset:-3px -1px}
+.mapPin[aria-pressed=true],.mapPin:enabled:hover,.mapPin:focus-visible{color:#fff5c6;background:#a12d19;box-shadow:0 0 0 2px #692217,0 2px 10px #ffda83;z-index:1}
+.mapPin[aria-pressed=true]:after{content:'';width:.4em;height:.4em;position:absolute;top:100%;left:50%;background:#ffdf95;border:1px solid #712312;transform:translate(-50%,-40%) rotate(45deg)}
+.atlasZoom{display:flex;position:absolute;right:2%;top:3%;background:#152523ed;color:#ffe2a0;border:1px solid var(--gold);box-shadow:0 1px 6px #24190699}
+.atlasZoom button{font:24px/1 var(--call);width:42px;height:40px}
+.atlasZoom #fitMap{width:58px;font:16px serif;border-inline:1px solid #f1d09155}
+.atlasZoom button:enabled:hover{color:#fff5c8;background:#862e19}
+#atlasNotes{display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin;padding:clamp(18px,3.5vh,42px) clamp(20px,2.1vw,45px) 18px;background:#f3dfb6 url(art/grain.svg);box-shadow:0 0 10px #341a1175;z-index:1}
+.atlasTop,.siteHeading,.siteHeading>div,.atlasFoot,#sitePeople{display:flex;align-items:center;justify-content:space-between}
+.atlasTop{border-bottom:3px double #936b3b99;padding-bottom:14px}
+.atlasTop h2{font-size:clamp(32px,2.7vw,52px);letter-spacing:.04em}
+#mapChapter,.atlasFoot button{color:#832812;font-size:clamp(13px,1vw,18px);border-bottom:1px solid #99492e88}
+#mapChapter:hover,.atlasFoot button:hover{color:#ca371a}
+#atlasNotes p{font-size:clamp(16px,1.17vw,22px);line-height:1.8;letter-spacing:.025em;text-align:justify}
+#atlasIntro{padding:clamp(15px,2.5vh,28px) 0;border-bottom:var(--line)}
+#eraTitle{color:#8c2b17;font-size:clamp(29px,2.3vw,44px);margin-bottom:8px}
+#atlasSite{padding:clamp(14px,2.3vh,30px) 0 18px}
+.siteHeading{margin-bottom:9px}
+#siteName{font-size:clamp(24px,1.9vw,36px);display:flex;align-items:center}
+#siteName:before{content:'';width:.36em;height:.36em;margin-right:.4em;transform:rotate(45deg);background:#9b361a;box-shadow:0 0 0 2px #f3dba9,0 0 0 3px #963820}
+.siteHeading>div{gap:2px}
+.siteHeading button{font:28px/1 serif;width:31px;height:32px;border:var(--line)}
+#siteNumber{text-align:center;min-width:48px;font:14px Georgia,serif;color:#704529}
+#sitePeople{justify-content:flex-start;gap:3%;margin:clamp(14px,2.7vh,36px) 0 2px}
+#sitePeople button{display:flex;align-items:center;flex-direction:column;gap:7px;width:22.75%;white-space:nowrap;font:clamp(18px,1.34vw,27px) var(--call)}
+#sitePeople .thumb{width:clamp(45px,4vw,71px);box-shadow:0 0 0 2px #6a351d;transition:transform .2s}
+#sitePeople button:hover .thumb{transform:translateY(-3px);box-shadow:0 0 0 2px var(--red)}
+.atlasFoot{margin-top:auto;padding-top:14px;border-top:var(--line);color:#66462b}
+.atlasFoot small{font-size:clamp(12px,.96vw,18px)}
+#eras{grid-column:1/-1;position:relative;display:grid;grid-template-columns:repeat(7,1fr);padding:0 2.2%;border-top:1px solid #ebbf6d99;background:linear-gradient(#202926,#171d1d);color:#f7dfb5}
+#eras:before{content:'';position:absolute;left:9%;right:9%;top:45%;height:1px;background:#e5bc734d}
+#eras a{display:grid;grid-template-rows:45% 55%;justify-items:center;position:relative;letter-spacing:.09em}
+#eras a:before{content:'';width:7px;height:7px;position:absolute;top:45%;left:50%;transform:translate(-50%,-50%) rotate(45deg);background:#232a27;border:1px solid #cea868;box-shadow:0 0 0 4px #202525}
+#eras small{font-size:clamp(13px,1vw,18px);color:#e2c698;align-self:center}
+#eras span{font:clamp(18px,1.8vw,34px) var(--call);align-self:center}
+#eras a:is(:hover,[aria-current=step]){color:#ffbf64;background:radial-gradient(ellipse at 50% 60%,#c465282e,transparent 72%)}
+#eras a[aria-current=step]:before{background:#d74824;width:11px;height:11px;border-color:#ffd286}
+#eras a[aria-current=step] small{color:#ffbf64}
+.eraShort{display:none}
+@container(max-width:680px){
+ .mapPin{font-size:clamp(12px,2.42cqw,16px);padding:.17em .32em;letter-spacing:0;box-shadow:0 0 0 1px #2c2318c9,0 2px 4px #18120982}
+ .north{font-size:15px}.atlasZoom button{width:30px;height:32px;font-size:20px}.atlasZoom #fitMap{width:39px;font-size:13px}
+}
+@media(max-height:730px) and (min-width:761px){
+ #atlasNotes{padding:12px 18px}#atlasNotes p{font-size:15px;line-height:1.6}#atlasIntro,#atlasSite{padding:12px 0}
+ #sitePeople{margin-top:13px}#sitePeople .thumb{width:42px}.atlasTop{padding-bottom:8px}.atlasFoot{padding-top:8px}
+}
+@media(max-aspect-ratio:6/5),(max-width:760px) and (min-height:561px){
+ #map{--rail:65px;grid-template-columns:100%;grid-template-rows:var(--rail) min(71vw,45dvh) minmax(0,1fr);overflow-y:auto}
+ #eras{grid-row:1;padding:0}
+ #atlasNotes{display:block;padding:14px 5vw 24px}
+ .atlasTop{padding-bottom:6px}.atlasTop h2{font-size:27px}
+ #atlasNotes p{font-size:15px;line-height:1.62}
+ #atlasIntro{padding:10px 0}#eraTitle{font-size:21px;display:inline;margin-right:.5em;vertical-align:middle}
+ #eraStory{display:inline}
+ #atlasSite{padding:10px 0 14px}.siteHeading{margin-bottom:5px}
+ #sitePeople{margin-top:14px;gap:3.5%}#sitePeople button{width:20%;max-width:78px;font-size:17px}
+ #sitePeople .thumb{width:43px}.atlasFoot{padding-top:10px}
+}
+@media(max-width:640px){
+ #eras .eraLong{display:none}.eraShort{display:block}
+ #eras small{font-size:clamp(10px,2.8vw,13px);letter-spacing:0}#eras span{font-size:clamp(16px,4.6vw,22px)}
+}
+@media(max-height:560px) and (min-aspect-ratio:1.201){
+ #map{--rail:60px;grid-template-columns:minmax(0,1fr) clamp(210px,32vw,322px)}
+ #atlasNotes{display:block;padding:10px 13px}#atlasNotes p{font-size:14px;line-height:1.6}
+ #siteName,#eraTitle{font-size:20px}.atlasTop h2{font-size:21px}
+ #atlasIntro,#atlasSite{padding:10px 0}.siteHeading button{width:22px;height:26px;font-size:22px}
+ #siteNumber{min-width:37px;font-size:12px}#sitePeople .thumb{width:36px}#sitePeople button{font-size:14px}
+ #eras span{font-size:17px}#eras small{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.mapCurrent{animation:none}}
