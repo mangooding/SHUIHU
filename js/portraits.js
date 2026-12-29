@@ -9,7 +9,7 @@ const Portraits=(()=>{
  function volume(id){
    if(!files.has(id)){
      const task=new Promise((resolve,reject)=>{
-       const tag=document.createElement('script');tag.src='art/folk/'+id+'.js';
+       const tag=document.createElement('script');tag.src='art/folk/'+id+'.js?v=5';
        tag.onload=()=>{tag.remove();resolve()};
        tag.onerror=()=>{tag.remove();files.delete(id);reject(new Error('无法读取肖像卷 '+id))};
        document.head.append(tag)

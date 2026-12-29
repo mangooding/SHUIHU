@@ -109,11 +109,11 @@ function renderCard(){
  document.title=p.name+' · 水浒世界';
  $('name').textContent=p.name;$('name').style.setProperty('--letters',p.name.length);
  const names=aliases(p),lead=names.slice(0,2).join(' · ').length>10?1:2;
- $('alias').textContent=names.slice(0,lead).join(' · ')||p.group;
+ $('alias').textContent=names.slice(0,lead).join(' · ');
  $('rank').textContent=p.star?'第 '+index+' 席 · '+p.star:p.group;
  Portraits.load($('face'),current);$('face').alt=p.name;
  $('role').textContent=p.role;$('story').textContent=p.bio;
- $('source').innerHTML=(p.chapter?'<a target="_blank" rel="noopener" href="https://zh.wikisource.org/zh-hans/水滸傳_(120回本)/第'+String(p.chapter).padStart(3,'0')+'回">原著 · 第'+p.chapter+'回 ↗</a>':'百二十回本')+(names.length>lead?'　'+escapeText(names.slice(lead).join(' · ')):'');
+ $('source').innerHTML=(p.chapter?'<a target="_blank" rel="noopener" href="https://zh.wikisource.org/zh-hans/水滸傳_(120回本)/第'+String(p.chapter).padStart(3,'0')+'回">原著选读 · 第'+p.chapter+'回 ↗</a>':'百二十回本')+(names.length>lead?'　又称 '+escapeText(names.slice(lead).join(' · ')):'');
  graph();
  leaf.scrollTop=0;leaf.classList.remove('flip');leaf.style.setProperty('--x',pos[0]*.55+'px');leaf.style.setProperty('--y',pos[1]*.55+'px');
  void leaf.offsetWidth;leaf.classList.add('flip');pos=[0,0];
@@ -124,6 +124,7 @@ function graph(){
  if(N>1){const move=(label,d)=>{const b=el('button','',label);b.setAttribute('aria-label',d<0?'上一页关系':'下一页关系');b.onclick=()=>{sheet=(sheet+d+N)%N;graph()};return b};
  $('pager').append(move('‹',-1),(sheet+1)+' / '+N,move('›',1))}
  const g=$('graph'),slice=arr.slice(sheet*limit,sheet*limit+limit);
+ g.dataset.rows=Math.ceil(slice.length/2);
  let lines='',html='';
  slice.forEach(([i,r],k)=>{
   const n=slice.length,x=k%2?80:20,rows=k%2?Math.floor(n/2):Math.ceil(n/2),y=50+(Math.floor(k/2)-(rows-1)/2)*33;
@@ -146,17 +147,47 @@ $('share').onclick=$('pathShare').onclick=async()=>{
  const url=location.protocol==='file:'?'https://mangooding.github.io/SHUIHU/'+location.hash:location.href;
  try{await navigator.clipboard.writeText(url);say('链接已复制')}catch{prompt('复制链接',url)}
 };
+// Keep Chinese closing punctuation with the character it follows, including on downloads.
+function biographyLines(ctx,text,width){
+ const lines=[],opening=/[《「“‘〈（【]/,closing=/[，。、？！》」”’〉）】…]/;
+ let row='';
+ for(const ch of text){
+   if(row&&ctx.measureText(row+ch).width>width){
+     const chars=Array.from(row),last=chars.at(-1);
+     if(opening.test(last)||closing.test(ch)){
+       let tail=chars.pop();
+       while(chars.length>1&&closing.test(tail[0]))tail=chars.pop()+tail;
+       lines.push(chars.join(''));row=tail
+     }else{lines.push(row);row=''}
+   }
+   row+=ch
+ }
+ if(row)lines.push(row);
+ return lines
+}
 $('download').onclick=async()=>{
+ const i=current,p=cast[i],a=new Image();
  try{
- const i=current,p=cast[i],a=new Image();a.src=await Portraits.src(i);await a.decode();
- const c=el('canvas');c.width=900;c.height=1200;const ctx=c.getContext('2d');ctx.fillStyle='#f4d79d';ctx.fillRect(0,0,900,1200);
- ctx.fillStyle='#a3331e';ctx.beginPath();ctx.arc(450,480,340,0,Math.PI*2);ctx.fill();
- const scale=Math.min(760/a.naturalWidth,960/a.naturalHeight),width=a.naturalWidth*scale,height=a.naturalHeight*scale;
- ctx.drawImage(a,(900-width)/2,960-height,width,height);
- ctx.fillStyle='#1c2120';ctx.fillRect(0,950,900,250);ctx.textAlign='center';ctx.fillStyle='#ffe8b5';ctx.font='102px Brush,serif';ctx.fillText(p.name,450,1070);
- ctx.font='34px serif';ctx.fillText([p.star||p.group,aliases(p)[0],p.role].filter(Boolean).join('　·　'),450,1140,834);
- ctx.strokeStyle='#cba45d';ctx.lineWidth=3;ctx.strokeRect(20,20,860,1160);c.toBlob(b=>saveBlob(b,p.name+'-水浒.png'))
- }catch{say('画像暂时无法保存，请稍后重试')}
+   a.src=await Portraits.src(i);
+   await Promise.all([a.decode(),document.fonts.ready]);
+   const c=el('canvas'),ctx=c.getContext('2d'),bodyFont='33px "Songti SC",SimSun,serif';
+   ctx.font=bodyFont;
+   const lines=biographyLines(ctx,p.bio,784);
+   c.width=900;c.height=1314+lines.length*54;
+   ctx.fillStyle='#f4d79d';ctx.fillRect(0,0,c.width,c.height);
+   ctx.fillStyle='#a3331e';ctx.beginPath();ctx.arc(450,480,340,0,Math.PI*2);ctx.fill();
+   const scale=Math.min(760/a.naturalWidth,930/a.naturalHeight),width=a.naturalWidth*scale,height=a.naturalHeight*scale;
+   ctx.drawImage(a,(900-width)/2,966-height,width,height);
+   ctx.fillStyle='#1c2120';ctx.fillRect(0,930,900,208);
+   ctx.textAlign='center';ctx.fillStyle='#ffe8b5';ctx.font='94px Brush,serif';ctx.fillText(p.name,450,1040);
+   ctx.font='32px serif';ctx.fillText([p.star?'第'+(i+1)+'席 · '+p.star:p.group,aliases(p)[0],p.role].filter(Boolean).join('　·　'),450,1104,798);
+   ctx.fillStyle='#862d1e';ctx.textAlign='left';ctx.font='43px Brush,serif';ctx.fillText('人物小传',58,1209);
+   ctx.textAlign='right';ctx.font='26px serif';ctx.fillText('《水浒传》选读 · 第'+p.chapter+'回',842,1207);
+   ctx.font=bodyFont;ctx.fillStyle='#291e15';ctx.textAlign='left';
+   lines.forEach((line,r)=>ctx.fillText(line,58,1270+r*54,784));
+   ctx.strokeStyle='#ae7c42';ctx.lineWidth=3;ctx.strokeRect(20,20,860,c.height-40);
+   c.toBlob(b=>b?saveBlob(b,p.name+'-水浒人物卡.png'):say('卡片暂时无法保存，请稍后重试'))
+ }catch{say('卡片暂时无法保存，请稍后重试')}
 };
 let swipe;dialog.querySelector('.portrait').ontouchstart=e=>swipe=e.touches[0].clientX;
 dialog.querySelector('.portrait').ontouchend=e=>{const d=e.changedTouches[0].clientX-swipe;if(Math.abs(d)>58)change(d>0?-1:1)};

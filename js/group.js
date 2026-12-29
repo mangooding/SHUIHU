@@ -1,7 +1,7 @@
 // A continuous ensemble painting. Draw the ranks back to front, hit-test in reverse.
 const Roll=(()=>{
  const c=$('group'),ctx=c.getContext('2d'),W=4400,cols=40,rows=Math.ceil(cast.length/cols),H=380+rows*137,poster=new Image();
- const source='art/scroll.jpg?v=3';
+ const source='art/scroll.jpg?v=5';
  let z=0,ox=0,oy=0,base=1,w,h,focus=-1,moved=0,ready,frame=0;
  const spots=[],pointers=new Map(),sky=new Image(),detail=new Map();
  let idle=0;
