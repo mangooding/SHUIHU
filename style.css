@@ -218,3 +218,37 @@ dialog{width:94vw}.leaf{display:block;max-height:94dvh}.portrait{min-height:0;he
  .path-head h2{font-size:22px}#routes{gap:4px}
 }
 @media(max-height:480px){.path-head{height:46px}.path-head h2{font-size:21px}.path-summary{height:40px}.path-foot{min-height:48px}.choices{max-height:38dvh}}
+
+/* Photo and illustrated roll share the same pan and zoom controls. */
+.album{display:flex;flex-shrink:0;border:1px solid #976434}
+.album a{font:21px var(--call);padding:8px 17px;white-space:nowrap}
+.album a[aria-current=page]{color:#ffeac0;background:#8c2e19}
+#scroll.photograph:before{content:"";position:absolute;inset:0;background:linear-gradient(#100e0fc9,#120f10e6),url(art/zhongyitang.png) center/cover;filter:blur(16px)}
+.photograph .locate,#photoNames{display:none}
+@media(min-width:761px){
+ .scroll-head{justify-content:flex-start}.scroll-head .locate{margin-left:auto}
+ .album{position:absolute;left:50%;transform:translateX(-50%)}
+ .scroll-head>div:first-child{gap:12px}
+}
+@media(min-width:761px) and (max-width:1080px){
+ .album a{font-size:17px;padding:8px 10px}
+ .scroll-head{padding-inline:3%}.scroll-head h2{font-size:26px}.scroll-head>div:first-child{gap:10px}
+ .scroll-head #locate{width:24vw}
+ .scroll-head>div:first-child{display:block}#groupCount{font-size:13px}
+}
+@media(max-width:760px){
+ .album a{font-size:18px;padding:8px 10px}
+ #scroll:not(.photograph) .scroll-head>div:first-child{display:none}
+ .album{order:-1}
+ #scroll.photograph .scroll-head h2{font-size:21px}
+}
+@media(max-width:360px){
+ .album a{font-size:16px;padding:8px}
+ #scroll.photograph .album a{padding-inline:6px}
+}
+@media(max-aspect-ratio:3/4) and (min-height:610px){
+ .photograph:not(.photo-zoomed):after{content:'忠义堂前';position:absolute;bottom:calc(50% - var(--nav)/2 + 29vw + 22px);left:0;width:100%;text-align:center;color:#f7d49d;font:clamp(30px,9vw,46px) var(--call);letter-spacing:.15em;pointer-events:none}
+ .photograph:not(.photo-zoomed) #photoNames{position:absolute;display:flex;justify-content:center;flex-wrap:wrap;gap:7px 10px;top:calc(50% + var(--nav)/2 + 29vw + 12px);width:100%;padding-inline:5%}
+ #photoNames button{font:clamp(16px,4vw,23px) var(--call);border-bottom:1px solid #dbba8059;padding:4px;color:#f3d098}
+ #photoNames button:hover{color:#fff3d9}
+}

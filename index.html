@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#171a19">
 <title>水浒世界 · 梁山聚义</title><meta name="description" content="在三维水泊中泛舟，在合影中认人，循百二十回本《水浒传》看群雄的江湖往来。">
-<link rel="icon" href="art/seal.svg"><link rel="stylesheet" href="style.css?v=6"><link rel="stylesheet" href="atlas.css?v=1">
+<link rel="icon" href="art/seal.svg"><link rel="stylesheet" href="style.css?v=7"><link rel="stylesheet" href="atlas.css?v=1">
 </head>
 <body data-page="home">
 <header>
@@ -55,7 +55,9 @@
 </section>
 <section id="scroll" hidden>
 <canvas id="group" aria-label="全员合影，可拖动、缩放、点选人物"></canvas>
-<div class="scroll-head"><div><h2>江湖大合影</h2><span id="groupCount"></span></div><div class="locate"><input id="locate" type="search" placeholder="姓名、绰号或座次" aria-label="在合影中找人" autocomplete="off"><div id="found"></div></div></div>
+<div class="scroll-head"><div><h2>江湖大合影</h2><span id="groupCount"></span></div><div class="album"><a href="#scroll">手绘长卷</a><a href="#scroll/photo">写实合影</a></div>
+<div class="locate"><input id="locate" type="search" placeholder="姓名、绰号或座次" aria-label="在合影中找人" autocomplete="off"><div id="found"></div></div></div>
+<div id="photoNames" aria-label="合影人物"></div>
 <div id="caption"></div>
 <div class="zoom"><button id="minus" title="缩小">−</button><button id="fit">全览</button><button id="plus" title="放大">＋</button><button id="saveall">保存合影</button></div>
 <div class="tip">拖动 · 缩放 · 点选任一人物</div>
@@ -94,7 +96,7 @@
 <div role="status" id="toast"></div>
 <audio id="track" preload="none" loop src="art/jianghu.mp3"></audio>
 <script>if(location.protocol==="file:")document.write('<script src="art/offline.js?v=3"><'+'/script>')</script>
-<script src="data/cast.js?v=5"></script><script src="art/folk/index.js?v=5"></script><script src="js/portraits.js?v=5"></script><script src="js/main.js?v=6"></script><script src="js/connections.js?v=4"></script>
-<script src="js/group.js?v=5"></script><script src="js/lake.js?v=3"></script>
+<script src="data/cast.js?v=5"></script><script src="art/folk/index.js?v=5"></script><script src="js/portraits.js?v=5"></script><script src="js/main.js?v=7"></script><script src="js/connections.js?v=4"></script>
+<script src="js/group.js?v=7"></script><script src="js/lake.js?v=3"></script>
 <script src="data/atlas.js?v=1"></script><script src="js/map-art.js?v=1"></script><script src="js/atlas.js?v=1"></script>
 </body></html>

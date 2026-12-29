@@ -49,7 +49,7 @@ $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():docum
 if(!document.fullscreenEnabled)$('full').hidden=true;
 let page='home',current=-1,stack=[],view=null,pos=[0,0],sheet=0,group='全部',visible=cast.map((_,i)=>i);
 const keyOf=i=>encodeURIComponent(cast[i].name);
-function pagePath(){return page==='map'?Atlas.path():page}
+function pagePath(){return page==='map'?Atlas.path():page==='scroll'&&Roll.isPhoto()?'scroll/photo':page}
 function openPerson(i,ev){
  if(!cast[i]||current===i&&!view?.pair)return;
  pos=ev?.clientX?[ev.clientX-innerWidth/2,ev.clientY-innerHeight/2]:[0,0];
@@ -74,6 +74,8 @@ function change(n){
 }
 function route(){
  const [url,...params]=location.hash.slice(1).split('/'),next=['lake','map','scroll','book'].includes(url)?url:'home';
+ const onPhoto=next==='scroll'&&params[0]==='photo';
+ if(onPhoto)params.shift();
  const [era,spot]=params,[name,other,option]=next==='map'?params.slice(2):params;
  const person=raw=>{try{return byName.get(decodeURIComponent(raw))}catch{return undefined}};
  const target=person(name),end=person(other),pair=other==='~'||end!==undefined;
@@ -85,10 +87,10 @@ function route(){
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+page));
  if(page==='map')Atlas.show(era,spot);
  if(page==='book'&&!$('list').childElementCount)renderBook();
- if(page==='scroll')Roll.show();
+ if(page==='scroll')Roll.show(onPhoto);
  if(page==='lake'&&changed)Lake.enter();
  if(target===undefined){
-   current=-1;stack=[];view=null;dialog.close();document.title=page==='map'?$('eraTitle').textContent+' · 梁山舆图':'水浒世界 · 梁山聚义';
+   current=-1;stack=[];view=null;dialog.close();document.title=onPhoto?'忠义堂前 · 写实合影':page==='map'?$('eraTitle').textContent+' · 梁山舆图':'水浒世界 · 梁山聚义';
    if(page==='lake')Lake.resume();
    return
  }

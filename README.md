@@ -1,6 +1,6 @@
 # 水浒世界 · 梁山聚义
 
-[入寨巡游](https://mangooding.github.io/SHUIHU/#lake)　·　[梁山舆图](https://mangooding.github.io/SHUIHU/#map)　·　[全员合影](https://mangooding.github.io/SHUIHU/#scroll)　·　[人物志](https://mangooding.github.io/SHUIHU/#book)　·　[江湖关系谱](https://mangooding.github.io/SHUIHU/#book/林冲/武松)　·　[下载高清群英图](art/scroll.jpg)
+[入寨巡游](https://mangooding.github.io/SHUIHU/#lake)　·　[梁山舆图](https://mangooding.github.io/SHUIHU/#map)　·　[全员合影](https://mangooding.github.io/SHUIHU/#scroll)　·　[写实合影](https://mangooding.github.io/SHUIHU/#scroll/photo)　·　[人物志](https://mangooding.github.io/SHUIHU/#book)　·　[江湖关系谱](https://mangooding.github.io/SHUIHU/#book/林冲/武松)　·　[下载高清群英图](art/scroll.jpg)
 
 [![暮色里，武松、宋江、林冲、鲁智深、李逵同立船头](art/banner.webp)](https://mangooding.github.io/SHUIHU/)
 
@@ -14,7 +14,8 @@
 - 水寨采用实时三维模型。六景各 12 秒，拖动环视，滚轮或双指缩放，点「复位」恢复默认视角。按空格或点播放键可继续巡游。浏览器未提供 WebGL 时，保留平面导览和人物入口。
 - [梁山舆图](https://mangooding.github.io/SHUIHU/#map)按第 11、20、58、60、71、83、120 回绘制七期地图，默认展示排定座次时的六关八寨。点地名读故事，点头像看人物，点「复制链接」可分享当前地点。滚轮或双指缩放，放大后拖动查看。
 - 比较同一处的变化，可以从[三山聚义时的东路酒店](https://mangooding.github.io/SHUIHU/#map/58/eastInn)切到「排定座次」。两期都有这处酒店，题签会保持选中。各期只标与当回相关的地点，未标出不代表建筑已经消失。山势、间距和虚线水路均为情节示意，末回半透明的三关只在梦中出现。
-- 合影可以平移、放大和保存。放大后停留片刻，画面会载入附近人物的原图，重新排印姓名。按姓名、绰号、星号或座次搜索，点选结果定位到画中人，再点画像开卡。键盘可用上下键选人，按回车定位，再按回车开卡。
+- [忠义堂前的写实合影](https://mangooding.github.io/SHUIHU/#scroll/photo)是 AI 生成的梁山群像。点前排的扈三娘、武松、鲁智深、吴用、宋江、卢俊义、林冲、李逵，或后排的关胜，可以翻阅对应人物卡。在线可保存[无标记 PNG 原图](art/zhongyitang.png)，离线可打开原图。其他入镜人物没有逐一指定姓名。
+- 切回「手绘长卷」可查找全部 706 位人物。两幅合影都可以平移、放大和保存。放大后停留片刻，画面会载入附近人物的原图，重新排印姓名。按姓名、绰号、星号或座次搜索，点选结果定位到画中人，再点画像开卡。键盘可用上下键选人，按回车定位，再按回车开卡。
 - [人物志](https://mangooding.github.io/SHUIHU/#book)能查姓名、职司和事迹，也能输入「豹子头」「林教头」或「第六席」定位林冲。每张卡在画像旁都有一篇人物小传，点「原著选读」可以回到相关章回。小传含人物结局，内容以百二十回本为准。点「保存卡片」可下载附画像、小传和回目的 PNG。
 - 点关系图上的任意一人继续查阅，箭头「←」标出从对方条目补入的关系。左右方向键或在画像上横滑可换人，Esc 关卡。复制链接可直接分享某一位，例如[鲁智深](https://mangooding.github.io/SHUIHU/#book/鲁智深)。
 - 点人物卡上的「查关系」选另一人，或从人物志打开[林冲和武松的关系谱](https://mangooding.github.io/SHUIHU/#book/林冲/武松)。两人都和鲁智深有交集，点路径旁的箭头，还能看到经由柴进的一条线。点画像可查阅沿途人物，返回时保留原路径。复制链接可分享指定的路径。

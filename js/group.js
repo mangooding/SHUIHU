@@ -1,7 +1,21 @@
 // A continuous ensemble painting. Draw the ranks back to front, hit-test in reverse.
 const Roll=(()=>{
  const c=$('group'),ctx=c.getContext('2d'),W=4400,cols=40,rows=Math.ceil(cast.length/cols),H=380+rows*137,poster=new Image();
- const source='art/scroll.jpg?v=5';
+ const source='art/scroll.jpg?v=5',snapshot=new Image();
+ const groupPhoto='art/zhongyitang.png',photoW=1672,photoH=941;
+ // Only mark the nine deliberately staged figures, in original PNG coordinates.
+ const featured=[
+   ['扈三娘',58,514,63,85],['武松',220,514,75,88],['鲁智深',433,494,76,84],
+   ['吴用',691,479,61,87],['宋江',845,510,67,77],['卢俊义',1056,502,75,94],
+   ['林冲',1364,516,64,87],['李逵',1556,533,79,90],['关胜',1109,392,47,65]
+ ].map(([name,x,y,rx,ry])=>({i:byName.get(name),x,y,rx,ry}));
+ let real=false,imageWidth=W,imageHeight=H;
+ const section=$('scroll'),album=section.querySelectorAll('.album a');
+ for(const {i} of featured){
+   const b=el('button','',cast[i].name);b.onclick=ev=>openPerson(i,ev);$('photoNames').append(b)
+ }
+ snapshot.onload=paint;
+ snapshot.onerror=()=>say('合影暂时无法加载，请稍后重试');
  let z=0,ox=0,oy=0,base=1,w,h,focus=-1,moved=0,ready,frame=0;
  const spots=[],pointers=new Map(),sky=new Image(),detail=new Map();
  let idle=0;
@@ -27,10 +41,12 @@ const Roll=(()=>{
    const img=new Image();img.src=await Portraits.src(i);await img.decode();return img
  }
  function refresh(){
+   section.classList.toggle('photo-zoomed',real&&z>base+.001);
    paint();clearTimeout(idle);
+   if(real)return;
    if(z<1){detail.clear();return}
    idle=setTimeout(async()=>{
-     if(page!=='scroll')return;
+     if(page!=='scroll'||real)return;
      const items=nearby(16),wanted=new Set(items.map(p=>p.i));
      for(const i of detail.keys())if(!wanted.has(i))detail.delete(i);
      if(!items.length)return;
@@ -46,6 +62,10 @@ const Roll=(()=>{
    },160)
  }
  function draw(g){
+   if(real){
+     if(snapshot.naturalWidth){g.imageSmoothingQuality='high';g.drawImage(snapshot,0,0,photoW,photoH)}
+     return
+   }
    const items=nearby();
    if(items.length&&sky.naturalWidth&&items.every(p=>detail.get(p.i)?.img)){
      g.imageSmoothingQuality='high';ground(g);
@@ -90,10 +110,10 @@ const Roll=(()=>{
    }
    labels(g,spots);return paper.toDataURL('image/jpeg',.96)
  }
- function fit(){z=base;focus=-1;ox=(w-W*z)/2;oy=(h-H*z)/2;refresh()}
+ function fit(){z=base;focus=-1;ox=(w-imageWidth*z)/2;oy=(h-imageHeight*z)/2;refresh()}
  function bounds(){
-   ox=W*z<=w?(w-W*z)/2:Math.min(0,Math.max(w-W*z,ox));
-   oy=H*z<=h?(h-H*z)/2:Math.min(0,Math.max(h-H*z,oy));refresh()
+   ox=imageWidth*z<=w?(w-imageWidth*z)/2:Math.min(0,Math.max(w-imageWidth*z,ox));
+   oy=imageHeight*z<=h?(h-imageHeight*z)/2:Math.min(0,Math.max(h-imageHeight*z,oy));refresh()
  }
  function zoom(x,y,k){const nz=Math.max(base,Math.min(3,z*k));ox=x+(ox-x)*nz/z;oy=y+(oy-y)*nz/z;z=nz;bounds()}
  function locate(i){
@@ -107,19 +127,38 @@ const Roll=(()=>{
      poster.src=await print();await poster.decode()
    }
    paint();
-   $('groupCount').textContent='108 将 · '+(cast.length-108)+' 位配角';
+   if(!real)$('groupCount').textContent='108 将 · '+(cast.length-108)+' 位配角';
  }
- function show(){
-   if(!ready){$('groupCount').textContent='正在展卷…';ready=load();document.fonts.ready.then(paint)}
-   if(w===c.clientWidth&&h===c.clientHeight){refresh();return}
-   const overview=z<=base;
+ function show(asPhoto=real){
+   const switched=asPhoto!==real;
+   real=asPhoto;
+   imageWidth=real?photoW:W;imageHeight=real?photoH:H;
+   section.classList.toggle('photograph',real);
+   album.forEach((a,j)=>a.setAttribute('aria-current',j===Number(real)?'page':'false'));
+   const tip=real?'拖动 · 缩放 · 点前排八人或关胜看人物卡':'拖动 · 缩放 · 点选任一人物';
+   section.querySelector('.tip').textContent=tip;
+   c.setAttribute('aria-label',(real?'忠义堂前写实合影':'全员合影')+'，'+tip);
+   if(!$('saveall').disabled)$('saveall').textContent=real&&location.protocol==='file:'?'打开原图':'保存合影';
+   if(real){
+     if(!snapshot.src)snapshot.src=groupPhoto;
+     $('groupCount').textContent='忠义堂前 · AI 生成';
+   }else if(!ready){
+     $('groupCount').textContent='正在展卷…';ready=load();document.fonts.ready.then(paint)
+   }else if(poster.naturalWidth)$('groupCount').textContent='108 将 · '+(cast.length-108)+' 位配角';
+   if(switched){pointers.clear();cap.textContent='';found.replaceChildren();search.value=''}
+   if(!switched&&w===c.clientWidth&&h===c.clientHeight){refresh();return}
+   const overview=switched||z<=base;
    if(!overview){ox+=(c.clientWidth-w)/2;oy+=(c.clientHeight-h)/2}
    w=c.clientWidth;h=c.clientHeight;const d=Math.min(2,devicePixelRatio);
-   c.width=w*d;c.height=h*d;ctx.setTransform(d,0,0,d,0,0);base=Math.min(w/W,h/H);
+   c.width=w*d;c.height=h*d;ctx.setTransform(d,0,0,d,0,0);base=Math.min(w/imageWidth,h/imageHeight);
    if(overview||z<=base)fit();else bounds()
  }
  function point(e){const r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
  function nearest([a,b]){
+   if(real){
+     const u=(a-ox)/z,v=(b-oy)/z;
+     return featured.find(p=>Math.abs(u-p.x)<p.rx&&v>p.y-p.ry&&v<p.y+p.ry+(p.i===byName.get('关胜')?0:240))?.i??-1
+   }
    let best=-1,dist=Infinity;
    for(const {i,x,y} of spots){const dx=(a-ox)/z-x,dy=(b-oy)/z-y+65,d=dx*dx+dy*dy;
    if(Math.abs(dx)<55&&Math.abs(dy)<69&&d<dist){best=i;dist=d}}
@@ -173,6 +212,12 @@ const Roll=(()=>{
  search.onfocus=search.oninput;
  document.addEventListener('pointerdown',e=>{if(!e.target.closest('.locate'))found.replaceChildren()});
  $('saveall').onclick=async()=>{
+   if(real){
+     const a=el('a');a.href=groupPhoto;
+     if(location.protocol==='file:'){a.target='_blank';a.rel='noopener'}
+     else a.download='水浒世界-忠义堂前合影.png';
+     a.click();return
+   }
    const b=$('saveall');b.disabled=true;b.textContent='制图中';
    try{
      await ready;
@@ -181,8 +226,8 @@ const Roll=(()=>{
      a.href=location.protocol==='file:'?await print():poster.src;
      a.download='水浒群英图.jpg';a.click()
    }catch{say('合影暂时无法保存，请稍后重试')}
-   finally{b.disabled=false;b.textContent='保存合影'}
+   finally{b.disabled=false;b.textContent=real&&location.protocol==='file:'?'打开原图':'保存合影'}
  };
  addEventListener('resize',()=>{if(page==='scroll')show()});
- return {show,locate,print};
+ return {show,locate,print,isPhoto:()=>real};
 })();
